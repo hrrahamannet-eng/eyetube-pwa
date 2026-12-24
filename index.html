@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EYETUBE — Global Video PWA</title>
+  <meta name="theme-color" content="#0F5132" />
+  <meta name="description" content="EYETUBE — Global vision, stories, education & wellness video PWA." />
+  <link id="pwa-manifest" rel="manifest" />
+  <style>
+    :root {
+      --bg: #0b110e;
+      --surface: #131d18;
+      --card: #18251e;
+      --primary: #0f5132;
+      --accent: #d4af37;
+      --text: #f3f6f4;
+      --muted: #a6b5ad;
+      --border: rgba(255, 255, 255, 0.09);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: rgba(15, 81, 50, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      font-size: 1.1rem;
+    }
+    .brand span { color: var(--accent); }
+    .search-box {
+      flex: 1;
+      max-width: 460px;
+      display: flex;
+      gap: 6px;
+    }
+    input[type="search"] {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+    }
+    button {
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: none;
+      background: var(--accent);
+      color: #111;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.ghost {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .chips {
+      display: flex;
+      gap: 8px;
+      padding: 12px 16px;
+      overflow-x: auto;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .chip {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      gap: 18px;
+    }
+    .player-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .ratio {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      background: #000;
+    }
+    .ratio iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .player-meta {
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .card:hover { transform: translateY(-2px); }
+    .thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      display: block;
+      background: #000;
+    }
+    .card-body { padding: 12px; }
+    .card-title { font-weight: 700; font-size: 0.98rem; margin-bottom: 4px; }
+    .card-sub { color: var(--muted); font-size: 0.84rem; }
+    .status { font-size: 0.82rem; color: var(--muted); padding: 0 16px 14px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">EYETUBE <span>GLOBAL</span></div>
+    <div class="search-box">
+      <input id="searchInput" type="search" placeholder="ভিডিও খুঁজুন..." aria-label="Search videos" />
+    </div>
+    <button id="installBtn" class="ghost" style="display:none;">Install App</button>
+  </header>
+
+  <nav class="chips" id="chips"></nav>
+
+  <main>
+    <section class="player-wrap">
+      <div class="ratio">
+        <iframe
+          id="playerFrame"
+          src="https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0"
+          title="EYETUBE Player"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+        ></iframe>
+      </div>
+      <div class="player-meta">
+        <div>
+          <h2 id="nowTitle">EYETUBE Featured Video</h2>
+          <p id="nowMeta" class="card-sub">Category: Global • CC Enabled</p>
+        </div>
+        <button id="shareBtn" class="ghost">Copy Link</button>
+      </div>
+    </section>
+
+    <section class="grid" id="videoGrid"></section>
+  </main>
+
+  <div class="status" id="pwaStatus">PWA ready</div>
+
+  <script>
+    const eyeIconSvg = encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+        <rect width="192" height="192" rx="36" fill="#0F5132"/>
+        <ellipse cx="96" cy="96" rx="64" ry="38" fill="#ffffff"/>
+        <circle cx="96" cy="96" r="22" fill="#0F5132"/>
+        <polygon points="89,84 111,96 89,108" fill="#D4AF37"/>
+      </svg>`
+    );
+    const manifestObj = {
+      name: "EYETUBE",
+      short_name: "EYETUBE",
+      start_url: "./",
+      scope: "./",
+      display: "standalone",
+      background_color: "#0b110e",
+      theme_color: "#0F5132",
+      description: "EYETUBE — Global video platform PWA.",
+      icons: [
+        {
+          src: `data:image/svg+xml,${eyeIconSvg}`,
+          sizes: "192x192 512x512",
+          type: "image/svg+xml",
+          purpose: "any maskable"
+        }
+      ]
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+    document.getElementById("pwa-manifest").href = URL.createObjectURL(manifestBlob);
+
+    const videos = [
+      { id: "dQw4w9WgXcQ", title: "Global Intro — Welcome to EYETUBE", cat: "Global", views: "Featured" },
+      { id: "ysz5S6PUM-U", title: "Visual Storytelling & Shorts Guide", cat: "Stories", views: "Demo" },
+      { id: "jNQXAC9IVRw", title: "First Upload — Channel Milestone", cat: "Education", views: "Classic" },
+      { id: "aqz-KE-bpKQ", title: "HD Streaming & Color Showcase", cat: "Wellness", views: "4K Demo" }
+    ];
+    const categories = ["All", "Global", "Stories", "Education", "Wellness"];
+    let activeCat = "All";
+
+    const chipsEl = document.getElementById("chips");
+    const gridEl = document.getElementById("videoGrid");
+    const searchEl = document.getElementById("searchInput");
+    const frameEl = document.getElementById("playerFrame");
+    const titleEl = document.getElementById("nowTitle");
+    const metaEl = document.getElementById("nowMeta");
+
+    function renderChips() {
+      chipsEl.innerHTML = "";
+      categories.forEach((cat) => {
+        const btn = document.createElement("button");
+        btn.className = "chip" + (cat === activeCat ? " active" : "");
+        btn.textContent = cat;
+        btn.onclick = () => { activeCat = cat; renderChips(); renderGrid(); };
+        chipsEl.appendChild(btn);
+      });
+    }
+
+    function playVideo(v) {
+      frameEl.src = `https://www.youtube.com/embed/${v.id}?autoplay=1&rel=0`;
+      titleEl.textContent = v.title;
+      metaEl.textContent = `Category: ${v.cat} • ${v.views}`;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderGrid() {
+      const q = searchEl.value.trim().toLowerCase();
+      const filtered = videos.filter((v) => {
+        const matchCat = activeCat === "All" || v.cat === activeCat;
+        const matchQ = !q || v.title.toLowerCase().includes(q) || v.cat.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      gridEl.innerHTML = "";
+      filtered.forEach((v) => {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML = `
+          <img class="thumb" src="https://img.youtube.com/vi/${v.id}/hqdefault.jpg" alt="${v.title}" loading="lazy" />
+          <div class="card-body">
+            <div class="card-title">${v.title}</div>
+            <div class="card-sub">${v.cat} • ${v.views}</div>
+          </div>
+        `;
+        card.onclick = () => playVideo(v);
+        gridEl.appendChild(card);
+      });
+    }
+
+    searchEl.addEventListener("input", renderGrid);
+    document.getElementById("shareBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(location.href);
+        document.getElementById("shareBtn").textContent = "Copied!";
+      } catch {
+        document.getElementById("shareBtn").textContent = "Copy failed";
+      }
+    });
